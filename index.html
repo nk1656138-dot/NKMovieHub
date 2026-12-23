@@ -462,7 +462,7 @@ function openPlayer(filename, title) {
     const video = document.getElementById("moviePlayer");
 
     video.pause();
-    video.src = "/videos/" + filename;
+    video.src = "videos/" + filename;
     video.load();
 
     document.getElementById("playerTitle").textContent = title;
