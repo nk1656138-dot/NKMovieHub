@@ -1,0 +1,8 @@
+__pycache__/
+server.py
+videos/
+*.mp4
+*.mkv
+*.avi
+*.mov
+.env

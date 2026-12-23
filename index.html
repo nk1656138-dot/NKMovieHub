@@ -1,0 +1,685 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NK MOVIE HUB</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #25134b 0%, #0b1025 48%, #050713 100%);
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    text-align: center;
+    padding: 35px 16px 28px;
+    background: linear-gradient(145deg, #211344, #10152e 65%, #090c1c);
+    border-bottom: 1px solid #8654d9;
+    box-shadow: 0 8px 35px #8b45ff25;
+}
+
+.logo-image {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    margin: auto;
+    border-radius: 20px;
+    box-shadow: 0 0 25px #a855f755;
+}
+
+.logo {
+    width: 90px;
+    height: 90px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 25px;
+    border: 2px solid #c18aff;
+    background: #17102c;
+    box-shadow: 0 0 18px #a855f7, 0 0 38px #853bff88;
+    font-size: 30px;
+    font-weight: bold;
+    color: #f1d9ff;
+}
+
+h1 {
+    margin: 20px 0 6px;
+    font-size: 27px;
+    letter-spacing: 3px;
+    color: #f1d9ff;
+    text-shadow: 0 0 12px #b56aff, 0 0 25px #853bff;
+}
+
+.subtitle {
+    color: #c5a9ed;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+main {
+    padding: 22px 16px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+.info {
+    display: flex;
+    justify-content: space-between;
+    color: #d7c2ff;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-bottom: 18px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.card {
+    background: linear-gradient(145deg, #201638, #11152c);
+    border: 1px solid #7041a8;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px #0005;
+}
+
+
+.play-episode {
+    display: block;
+    width: calc(100% - 20px);
+    margin: 0 10px 12px;
+    padding: 10px 5px;
+    color: white;
+    background: linear-gradient(120deg, #7541b5, #39216b);
+    border: 1px solid #a879e8;
+    border-radius: 9px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.poster {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #302052, #11152c);
+    color: #c18aff;
+    font-size: 42px;
+}
+
+.poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.card p {
+    margin: 0;
+    padding: 12px;
+    color: #eadcff;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+ .player {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(4, 3, 15, .97);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 18px;
+}
+
+.player video {
+    width: 100%;
+    max-width: 950px;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    background: black;
+    border: 1px solid #8654d9;
+    border-radius: 12px;
+    box-shadow: 0 0 25px #9b5bff66;
+}
+
+.player p {
+    color: #eadcff;
+    text-align: center;
+}
+
+.close {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 36px;
+    color: #e8caff;
+    background: none;
+    border: none;
+}
+
+@media (min-width: 650px) {
+    .gallery {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.music-panel {
+    margin: 22px auto;
+    padding: 16px;
+    max-width: 500px;
+    background: linear-gradient(145deg,#201638,#0c1024);
+    border: 1px solid #8654d9;
+    border-radius: 16px;
+    box-shadow: 0 0 20px #853bff33;
+}
+.music-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 15px;
+}
+.music-icon {
+    font-size: 32px;
+    color: #c18aff;
+}
+.music-info strong, .music-info small {
+    display: block;
+}
+.music-info small {
+    color: #c5a9ed;
+    margin-top: 5px;
+}
+#musicButton {
+    position: fixed;
+    right: 16px;
+    bottom: 85px;
+    z-index: 9999;
+    width: auto;
+    min-width: 125px;
+    padding: 11px 16px;
+    font-size: 12px;
+    border: 1px solid #c18aff;
+    border-radius: 30px;
+    background: linear-gradient(135deg,#48236e,#21133d);
+    color: white;
+    font-weight: bold;
+    box-shadow: 0 0 18px #a64dff88;
+    animation: musicFloat 2s ease-in-out infinite;
+}
+
+
+
+@keyframes musicFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+}
+
+.voice-panel {
+    margin: 22px auto;
+    padding: 20px 16px;
+    max-width: 500px;
+    text-align: center;
+    background: linear-gradient(145deg,#211638,#10152c);
+    border: 1px solid #a66bdf;
+    border-radius: 20px;
+    box-shadow: 0 0 24px #914bff44;
+}
+.voice-title {
+    color: #f0d5ff;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+.voice-status {
+    color: #cdb5eb;
+    font-size: 13px;
+    min-height: 20px;
+    margin: 12px 0;
+}
+.voice-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.voice-buttons button {
+    border: 1px solid #c18aff;
+    border-radius: 999px;
+    padding: 11px 20px;
+    color: white;
+    background: linear-gradient(135deg,#7136b7,#34205f);
+    font-size: 13px;
+    font-weight: bold;
+}
+.voice-buttons button:active {
+    transform: scale(.96);
+}
+.voice-heard {
+    margin-top: 13px;
+    color: #e4d3ff;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <img class="logo-image" src="/logo.png" alt="Khushi Nova NK Movie Hub">
+    <h1>NK MOVIE HUB</h1>
+    <div class="subtitle">My Personal Video Collection ♡</div>
+</header>
+
+<main>
+
+<section class="voice-panel" id="novaVoicePanel">
+    <div class="voice-title">♡ Talk with Khushi Nova ♡</div>
+    <div class="voice-status" id="voiceStatus">
+        Tap START and speak to Khushi ji.
+    </div>
+    <div class="voice-buttons">
+        <button id="voiceStart" type="button">🎙 START</button>
+        <button id="voiceStop" type="button">■ STOP</button>
+    </div>
+    <div class="voice-heard" id="voiceHeard"></div>
+</section>
+
+<button id="musicButton" onclick="toggleMusic()">▶ MUSIC</button>
+<audio id="nkMusic" loop preload="none">
+    <source src="/dark_cinematic.mp3" type="audio/mpeg">
+</audio>
+
+    
+    <div class="info">
+        <span>MY COLLECTION</span>
+        <span>12 VIDEOS</span>
+    </div>
+
+    <div class="gallery">
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 1">
+            </div>
+            <p>All of Us Are Dead - S01 E01</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E01.mp4','All of Us Are Dead - S01 E01')">
+                ▶ PLAY EPISODE 01
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 2">
+            </div>
+            <p>All of Us Are Dead - S01 E02</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E02.mp4','All of Us Are Dead - S01 E02')">
+                ▶ PLAY EPISODE 02
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 3">
+            </div>
+            <p>All of Us Are Dead - S01 E03</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E03.mp4','All of Us Are Dead - S01 E03')">
+                ▶ PLAY EPISODE 03
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 4">
+            </div>
+            <p>All of Us Are Dead - S01 E04</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E04.mp4','All of Us Are Dead - S01 E04')">
+                ▶ PLAY EPISODE 04
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 5">
+            </div>
+            <p>All of Us Are Dead - S01 E05</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E05.mp4','All of Us Are Dead - S01 E05')">
+                ▶ PLAY EPISODE 05
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 6">
+            </div>
+            <p>All of Us Are Dead - S01 E06</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E06.mp4','All of Us Are Dead - S01 E06')">
+                ▶ PLAY EPISODE 06
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 7">
+            </div>
+            <p>All of Us Are Dead - S01 E07</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E07.mp4','All of Us Are Dead - S01 E07')">
+                ▶ PLAY EPISODE 07
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 8">
+            </div>
+            <p>All of Us Are Dead - S01 E08</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E08.mp4','All of Us Are Dead - S01 E08')">
+                ▶ PLAY EPISODE 08
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 9">
+            </div>
+            <p>All of Us Are Dead - S01 E09</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E09.mp4','All of Us Are Dead - S01 E09')">
+                ▶ PLAY EPISODE 09
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 10">
+            </div>
+            <p>All of Us Are Dead - S01 E10</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E10.mp4','All of Us Are Dead - S01 E10')">
+                ▶ PLAY EPISODE 10
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 11">
+            </div>
+            <p>All of Us Are Dead - S01 E11</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E11.mp4','All of Us Are Dead - S01 E11')">
+                ▶ PLAY EPISODE 11
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="poster">
+                <img src="/thumbnail.png" alt="All of Us Are Dead Episode 12">
+            </div>
+            <p>All of Us Are Dead - S01 E12</p>
+            <button class="play-episode"
+                onclick="openPlayer('All_of_Us_Are_Dead_%5BHindi%5D_360P_S01_E12.mp4','All of Us Are Dead - S01 E12')">
+                ▶ PLAY EPISODE 12
+            </button>
+        </div>
+    </div>
+
+    <div class="player" id="player" onclick="closePlayer(event)">
+        <button class="close" onclick="closePlayer()">×</button>
+        <video id="moviePlayer" controls playsinline preload="metadata"></video>
+        <p id="playerTitle">All of Us Are Dead</p>
+    </div>
+
+</main>
+
+<script>
+function openPlayer(filename, title) {
+    const box = document.getElementById("player");
+    const video = document.getElementById("moviePlayer");
+
+    video.pause();
+    video.src = "/videos/" + filename;
+    video.load();
+
+    document.getElementById("playerTitle").textContent = title;
+    box.style.display = "flex";
+    video.play().catch(() => {});
+}
+
+function closePlayer(event) {
+    if (event && event.target.id !== "player") return;
+    const video = document.getElementById("moviePlayer");
+    video.pause();
+    video.currentTime = 0;
+    document.getElementById("player").style.display = "none";
+}
+
+async function toggleMusic() {
+    const music = document.getElementById("nkMusic");
+    const button = document.getElementById("musicButton");
+
+    if (music.paused) {
+        try {
+            await music.play();
+            button.textContent = "❚❚ PAUSE MUSIC";
+        } catch (error) {
+            button.textContent = "TAP TO PLAY AGAIN";
+        }
+    } else {
+        music.pause();
+        button.textContent = "▶ PLAY MUSIC";
+    }
+}
+
+// KHUSHI NOVA VOICE ASSISTANT
+const voiceStatus = document.getElementById("voiceStatus");
+const voiceHeard = document.getElementById("voiceHeard");
+const voiceStart = document.getElementById("voiceStart");
+const voiceStop = document.getElementById("voiceStop");
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition = null;
+let voiceActive = false;
+let voiceSpeaking = false;
+let voiceAudio = null;
+let voiceAudioUrl = null;
+let voiceRequestId = 0;
+
+function setVoiceStatus(message) {
+    voiceStatus.textContent = message;
+}
+
+function speakKhushi(message) {
+    voiceSpeaking = true;
+    if (recognition) recognition.stop();
+
+    const requestId = ++voiceRequestId;
+
+    if (voiceAudio) {
+        voiceAudio.pause();
+        voiceAudio = null;
+    }
+    if (voiceAudioUrl) {
+        URL.revokeObjectURL(voiceAudioUrl);
+        voiceAudioUrl = null;
+    }
+
+    setVoiceStatus("Ji, Khushi ki voice taiyar ho rahi hai...");
+
+    fetch("/api/voice-audio", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({text: message})
+    })
+    .then(response => {
+        if (!response.ok) throw new Error("Voice generate nahi hui");
+        return response.blob();
+    })
+    .then(blob => {
+        if (requestId !== voiceRequestId || !voiceActive) return;
+
+        voiceAudioUrl = URL.createObjectURL(blob);
+        voiceAudio = new Audio(voiceAudioUrl);
+
+        voiceAudio.onended = () => {
+            voiceSpeaking = false;
+            if (voiceAudioUrl) URL.revokeObjectURL(voiceAudioUrl);
+            voiceAudioUrl = null;
+            voiceAudio = null;
+
+            if (voiceActive && recognition) {
+                setVoiceStatus("Ji, main sun rahi hoon...");
+                setTimeout(() => {
+                    if (voiceActive && recognition) {
+                        try { recognition.start(); } catch (e) {}
+                    }
+                }, 350);
+            }
+        };
+
+        voiceAudio.onerror = () => {
+            voiceSpeaking = false;
+            setVoiceStatus("Khushi ki voice play nahi ho payi.");
+        };
+
+        return voiceAudio.play();
+    })
+    .catch(error => {
+        if (requestId !== voiceRequestId) return;
+        voiceSpeaking = false;
+        setVoiceStatus("Voice error: " + error.message);
+    });
+}
+
+if (!SpeechRecognition) {
+    setVoiceStatus("Voice recognition support nahi hai. Chrome mein try karein.");
+    voiceStart.disabled = true;
+} else {
+    recognition = new SpeechRecognition();
+    recognition.lang = "hi-IN";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+        if (voiceActive) setVoiceStatus("Ji, main sun rahi hoon...");
+    };
+
+    recognition.onresult = event => {
+        const result = event.results[event.results.length - 1];
+        if (!result.isFinal) return;
+
+        const spokenText = result[0].transcript.trim();
+        if (!spokenText) return;
+
+        voiceHeard.textContent = "Aapne kaha: " + spokenText;
+        voiceSpeaking = true;
+        recognition.stop();
+        setVoiceStatus("Ji, main soch rahi hoon...");
+
+        fetch("/api/voice-chat", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({message: spokenText})
+        })
+        .then(async response => {
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "AI reply nahi mil paya");
+            }
+            return data;
+        })
+        .then(data => {
+            voiceSpeaking = false;
+            speakKhushi(data.reply);
+        })
+        .catch(error => {
+            voiceSpeaking = false;
+            setVoiceStatus("AI connection issue: " + error.message);
+        });
+    };
+
+    recognition.onerror = event => {
+        if (event.error === "not-allowed" ||
+            event.error === "service-not-allowed") {
+            voiceActive = false;
+            setVoiceStatus("Microphone permission allow karein.");
+        } else if (event.error === "no-speech") {
+            setVoiceStatus("Ji, main sun rahi hoon...");
+        } else {
+            setVoiceStatus("Voice issue: " + event.error);
+        }
+    };
+
+    recognition.onend = () => {
+        if (voiceActive && !voiceSpeaking) {
+            setTimeout(() => {
+                if (voiceActive && !voiceSpeaking) {
+                    try { recognition.start(); } catch (e) {}
+                }
+            }, 400);
+        }
+    };
+
+    voiceStart.addEventListener("click", () => {
+        if (voiceActive) return;
+        voiceActive = true;
+        setVoiceStatus("Microphone starting...");
+        try {
+            recognition.start();
+        } catch (e) {
+            setVoiceStatus("Mic start nahi hua. STOP karke dobara START karein.");
+        }
+    });
+
+    voiceStop.addEventListener("click", () => {
+        voiceActive = false;
+        voiceSpeaking = false;
+        if (recognition) recognition.stop();
+
+        voiceRequestId++;
+
+        if (voiceAudio) {
+            voiceAudio.pause();
+            voiceAudio.currentTime = 0;
+            voiceAudio = null;
+        }
+        if (voiceAudioUrl) {
+            URL.revokeObjectURL(voiceAudioUrl);
+            voiceAudioUrl = null;
+        }
+        setVoiceStatus("Voice assistant stopped.");
+    });
+}
+
+</script>
+</body>
+</html>
+
+
