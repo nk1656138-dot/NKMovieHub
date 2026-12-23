@@ -277,6 +277,32 @@ main {
     overflow-wrap: anywhere;
 }
 
+
+/* NK ADMIN UPLOAD */
+#adminUploadPanel input {
+    max-width: 100%;
+    margin: 10px auto;
+    padding: 11px;
+    color: white;
+    background: #211638;
+    border: 1px solid #a66bdf;
+    border-radius: 10px;
+}
+#adminUploadPanel button {
+    border: 1px solid #c18aff;
+    border-radius: 999px;
+    padding: 11px 20px;
+    color: white;
+    background: linear-gradient(135deg,#7136b7,#34205f);
+    font-weight: bold;
+}
+#uploadStatus {
+    color: #e4d3ff;
+    font-size: 13px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
 </style>
 </head>
 
@@ -300,6 +326,36 @@ main {
         <button id="voiceStop" type="button">■ STOP</button>
     </div>
     <div class="voice-heard" id="voiceHeard"></div>
+</section>
+
+<section class="voice-panel" id="adminUploadPanel">
+    <div class="voice-title">♡ ADMIN UPLOAD ♡</div>
+    <p class="voice-status">Private admin access required.</p>
+
+    <button type="button" onclick="showAdminLogin()">
+        🔐 ADMIN LOGIN
+    </button>
+
+    <div id="adminLogin" hidden>
+        <input id="adminTokenInput" type="password"
+            placeholder="Enter your private admin token"
+            autocomplete="off">
+        <br>
+        <button type="button" onclick="unlockAdmin()">
+            UNLOCK UPLOAD
+        </button>
+    </div>
+
+    <div id="adminTools" hidden>
+        <input id="videoFileInput" type="file"
+            accept="video/mp4,video/x-matroska,video/webm,video/quicktime">
+        <br>
+        <button type="button" onclick="uploadSelectedVideo()">
+            ⬆ UPLOAD VIDEO
+        </button>
+    </div>
+
+    <div id="uploadStatus" aria-live="polite"></div>
 </section>
 
 <button id="musicButton" onclick="toggleMusic()">▶ MUSIC</button>
@@ -462,7 +518,13 @@ function openPlayer(filename, title) {
     const video = document.getElementById("moviePlayer");
 
     video.pause();
-    video.src = "videos/" + filename;
+
+    let cleanFilename = filename;
+    try {
+        cleanFilename = decodeURIComponent(filename);
+    } catch (e) {}
+
+    video.src = API_BASE + "/media/" + encodeURIComponent(cleanFilename);
     video.load();
 
     document.getElementById("playerTitle").textContent = title;
@@ -677,6 +739,158 @@ if (!SpeechRecognition) {
         setVoiceStatus("Voice assistant stopped.");
     });
 }
+
+
+// NK MOVIE HUB: Termux video server
+const API_BASE = "https://agent-customise-ending-parcel.trycloudflare.com";
+let adminUploadToken = "";
+
+function showAdminLogin() {
+    document.getElementById("adminLogin").hidden = false;
+}
+
+function unlockAdmin() {
+    const value = document.getElementById("adminTokenInput").value.trim();
+
+    if (!value) {
+        document.getElementById("uploadStatus").textContent =
+            "Please enter your admin token.";
+        return;
+    }
+
+    adminUploadToken = value;
+    document.getElementById("adminTools").hidden = false;
+    document.getElementById("adminLogin").hidden = true;
+    document.getElementById("adminTokenInput").value = "";
+
+    document.getElementById("uploadStatus").textContent =
+        "Token entered. Server will verify it when you upload.";
+}
+
+async function uploadSelectedVideo() {
+    const input = document.getElementById("videoFileInput");
+    const file = input.files[0];
+    const status = document.getElementById("uploadStatus");
+
+    if (!adminUploadToken) {
+        status.textContent = "Please unlock admin access first.";
+        return;
+    }
+
+    if (!file) {
+        status.textContent = "Please select a video first.";
+        return;
+    }
+
+    if (file.size <= 0 || file.size > 1024 * 1024 * 1024) {
+        status.textContent = "Video must be smaller than 1 GB.";
+        return;
+    }
+
+    status.textContent = "Uploading video... Please wait.";
+
+    try {
+        const response = await fetch(API_BASE + "/api/upload", {
+            method: "POST",
+            headers: {
+                "Authorization": "Bearer " + adminUploadToken,
+                "X-File-Name": encodeURIComponent(file.name),
+                "Content-Type": file.type || "application/octet-stream"
+            },
+            body: file
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                adminUploadToken = "";
+                document.getElementById("adminTools").hidden = true;
+                document.getElementById("adminLogin").hidden = false;
+                status.textContent = "Invalid admin token. Please try again.";
+                return;
+            }
+            throw new Error(data.error || "Upload failed");
+        }
+
+        status.textContent = "Upload successful! Refreshing video list...";
+        input.value = "";
+        await loadUploadedVideos();
+        status.textContent = "Video uploaded successfully!";
+    } catch (error) {
+        status.textContent = "Upload error: " + error.message;
+    }
+}
+
+function getExistingVideoNames() {
+    const names = new Set();
+
+    document.querySelectorAll(".play-episode").forEach(button => {
+        const match = (button.getAttribute("onclick") || "")
+            .match(/openPlayer\('([^']+)'/);
+
+        if (match) {
+            try {
+                names.add(decodeURIComponent(match[1]));
+            } catch {
+                names.add(match[1]);
+            }
+        }
+    });
+
+    return names;
+}
+
+async function loadUploadedVideos() {
+    const gallery = document.querySelector(".gallery");
+    if (!gallery) return;
+
+    gallery.querySelectorAll(".uploaded-video-card").forEach(card => card.remove());
+
+    try {
+        const response = await fetch(API_BASE + "/api/videos");
+        if (!response.ok) throw new Error("Video list unavailable");
+
+        const data = await response.json();
+        const existing = getExistingVideoNames();
+
+        (data.videos || []).forEach(item => {
+            if (existing.has(item.filename)) return;
+
+            const card = document.createElement("div");
+            card.className = "card uploaded-video-card";
+
+            const poster = document.createElement("div");
+            poster.className = "poster";
+
+            const image = document.createElement("img");
+            image.src = "thumbnail.png";
+            image.alt = "Uploaded video";
+            poster.appendChild(image);
+
+            const title = document.createElement("p");
+            title.textContent = item.title;
+
+            const button = document.createElement("button");
+            button.className = "play-episode";
+            button.textContent = "▶ PLAY VIDEO";
+            button.addEventListener("click", () => {
+                openPlayer(item.filename, item.title);
+            });
+
+            card.append(poster, title, button);
+            gallery.appendChild(card);
+        });
+
+        const count = document.querySelector(".info span:last-child");
+        if (count) {
+            count.textContent = gallery.querySelectorAll(".card").length + " VIDEOS";
+        }
+    } catch (error) {
+        console.warn("Uploaded video list:", error.message);
+    }
+}
+
 
 </script>
 </body>
